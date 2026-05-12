@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DARLEND | Магазин цифровых товаров</title>
+    <style>
+        :root {
+            --bg: #0f0f12;
+            --card: #191922;
+            --accent: #00ff66;
+            --text: #ffffff;
+            --muted: #8e8e9f;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 15px;
+        }
+        header {
+            text-align: center;
+            padding: 20px 0 10px 0;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 36px;
+            letter-spacing: 3px;
+            color: var(--accent);
+            text-shadow: 0 0 15px rgba(0, 255, 102, 0.4);
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(0, 255, 102, 0.1);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .tg-link {
+            font-size: 14px;
+            color: var(--muted);
+            margin-top: 10px;
+        }
+        .tg-link a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .game-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 30px 0 15px 0;
+            border-left: 4px solid var(--accent);
+            padding-left: 10px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid #2d2d3d;
+            border-radius: 14px;
+            padding: 20px 15px;
+            text-align: center;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card-name {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .card-price {
+            font-size: 20px;
+            color: var(--accent);
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+        .btn {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn:hover {
+            background: #00dd57;
+        }
+        /* Окно заказа */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        .modal-content {
+            background: var(--card);
+            border: 1px solid #3d3d52;
+            padding: 25px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 380px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 1px solid #3d3d52;
+            background: #0f0f12;
+            color: #fff;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+        input:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+        .card-box {
+            background: #0f0f12;
+            border: 2px dashed var(--accent);
+            padding: 14px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: bold;
+            font-size: 17px;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+        .hint {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>DARLEND</h1>
+        <div class="badge">Работаем с 2020 года</div>
+        <div class="tg-link">Официальный телеграм: <a href="t.me" target="_blank">@BoostHubX1</a></div>
+    </header>
+
+    <div class="game-title">PUBG Mobile</div>
+    <div class="grid" id="pubg-list"></div>
+
+    <div class="game-title">Brawl Stars</div>
+    <div class="grid" id="bs-list"></div>
+
+    <!-- Всплывающее окно -->
+    <div class="modal" id="shopModal">
+        <div class="modal-content">
+            <h3 id="mTitle" style="margin-top:0; color:var(--accent);">Покупка</h3>
+            
+            <!-- Шаг 1: Сбор данных игрока -->
+            <div id="block1">
+                <div id="inputsForm"></div>
+                <button class="btn" style="margin-top:10px;" onclick="nextStep()">Далее</button>
+            </div>
+
+            <!-- Шаг 2: Оплата на карту Ozon -->
+            <div id="block2" style="display:none;">
+                <p>Переведите <span id="mPrice" style="color:var(--accent); font-weight:bold;"></span> ₽ на карту Ozon Банк:</p>
+                <div class="card-box" onclick="copyCard()">2204321148318157</div>
+                <div class="hint">Нажмите на номер карты выше для автоматического копирования. После перевода нажмите кнопку ниже.</div>
+                <button class="btn" onclick="sendToTelegram()">Я оплатил(-а)</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const pubgItems = [
+        { name: '60 UC', price: 79 }, { name: '325 UC', price: 369 },
+        { name: '660 UC', price: 789 }, { name: '1800 UC', price: 1949 },
+        { name: '3850 UC', price: 3879 }, { name: '8100 UC', price: 7749 }
+    ];
+
+    const bsItems = [
+        { name: 'Brawl Pass', price: 819 }, { name: 'Brawl Pass Plus', price: 1169 },
+        { name: '30 гемов', price: 194 }, { name: '360 гемов', price: 1789 }
+    ];
+
+    let order = {};
+
+    function buildShop() {
+        document.getElementById('pubg-list').innerHTML = pubgItems.map(item => `
+            <div class="card">
+                <div class="card-name">${item.name}</div>
+                <div class="card-price">${item.price} ₽</div>
+                <button class="btn" onclick="startOrder('pubg', '${item.name}', ${item.price})">Купить</button>
+            </div>
+        `).join('');
+
+        document.getElementById('bs-list').innerHTML = bsItems.map(item => `
+            <div class="card">
+                <div class="card-name">${item.name}</div>
+                <div class="card-price">${item.price} ₽</div>
+                <button class="btn" onclick="startOrder('bs', '${item.name}', ${item.price})">Купить</button>
+            </div>
+        `).join('');
+    }
+
+    function startOrder(type, name, price) {
+        order = { type, name, price };
+        document.getElementById('mTitle').innerText = `${name} — ${price}₽`;
+        document.getElementById('mPrice').innerText = price;
+
+        const form = document.getElementById('inputsForm');
+        if (type === 'pubg') {
+            form.innerHTML = `
+                <p style="font-size:14px; text-align:left; margin-bottom:5px; color:var(--muted);">Введите ваш игровой UID в PUBG:</p>
+                <input type="text" id="pUid" placeholder="Например: 514789623" required>
+            `;
+        } else {
+            form.innerHTML = `
+                <p style="font-size:14px; text-align:left; margin-bottom:5px; color:var(--muted);">Email от Supercell ID:</p>
+                <input type="email" id="pEmail" placeholder="example@gmail.com" required>
+                <div style="font-size:12px; color:var(--accent); text-align:left; margin-top:5px; line-height:1.3;">
+                    ⚠️ Код подтверждения вводить на сайте НЕ нужно. Администратор запросит его у вас в чате после проверки оплаты.
+                </div>
+            `;
+        }
+
+        document.getElementById('block1').style.display = 'block';
+        document.getElementById('block2').style.display = 'none';
+        document.getElementById('shopModal').style.display = 'flex';
+    }
+
+    function nextStep() {
+        if (order.type === 'pubg') {
+            const uid = document.getElementById('pUid').value.trim();
+            if (!uid) return alert('Пожалуйста, введите UID игрока!');
+            order.uid = uid;
+        } else {
+            const email = document.getElementById('pEmail').value.trim();
+            if (!email) return alert('Введите вашу электронную почту Supercell!');
+            order.email = email;
+        }
+        document.getElementById('block1').style.display = 'none';
+        document.getElementById('block2').style.display = 'block';
+    }
+
+    function copyCard() {
+        navigator.clipboard.writeText('2204321148318157');
+        alert('Номер карты скопирован в буфер обмена!');
+    }
+
+    function sendToTelegram() {
+        let messageText = '';
+        
+        if (order.type === 'pubg') {
+            messageText = `Привет! Я оплатил заказ на сайте DARLEND.\n\n` +
+                          `📦 Товар: ${order.name} (${order.price} руб.)\n` +
+                          `🔑 Мой UID PUBG: ${order.uid}\n\n` +
+                          `⚠️ (Я не захожу в игру 10 минут, жду пополнения)`;
+        } else {
+            messageText = `Привет! Я оплатил заказ на сайте DARLEND.\n\n` +
+                          `📦 Товар: ${order.name} (${order.price} руб.)\n` +
+                          `📧 Мой Supercell Email: ${order.email}\n\n` +
+                          `💬 Проверьте оплату и напишите мне, когда вышлете код на почту!`;
+        }
+
+        // Копируем сгенерированный текст заказа в буфер обмена клиента
+        navigator.clipboard.writeText(messageText).then(() => {
+            alert('Данные вашего заказа успешно скопированы! Сейчас откроется Telegram — просто вставьте текст в чат поддержки.');
+            
+            // Прямой, безопасный переход на ваш контакт без генерации 404 ошибки
+            window.open('t.me', '_blank');
+        }).catch(() => {
+            // Запасной вариант, если буфер заблокирован браузером
+            window.open('t.me', '_blank');
+        });
+        
+        document.getElementById('shopModal').style.display = 'none';
+    }
+
+    window.onclick = function(e) {
+        const modal = document.getElementById('shopModal');
+        if (e.target === modal) modal.style.display = 'none';
+    }
+
+    buildShop();
+</script>
+</body>
+</html>
